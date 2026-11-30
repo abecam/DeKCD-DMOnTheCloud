@@ -1,7 +1,6 @@
 ---
 title: "Navigation guide"
 subtitle: "Where to go for what"
-date: 2026-11-18
 format:
   html:
     toc: true
