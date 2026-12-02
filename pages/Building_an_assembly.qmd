@@ -3,12 +3,12 @@ title: "Building an Assembly"
 number-sections: true
 ---
 
-# What is an assembly?
+# What is an assembly? {#sec-what-is-an-assembly}
 
 An assembly in Research Data Management is the connected usage of one or many Research Data Management (RDM) tools to achieve a specific goal. It is a way to combine different tools and resources to create a workflow that meets the needs of a particular research project or task. Assemblies can be simple, involving just a few tools, or complex, involving many tools and resources.
 It could be with a Research Data Management Platform and other tools like a data repository, a data visualization tool, or a data analysis tool, or between different Research Data Management Platforms, such as a sharing platform, an electronic lab notebook (ELN), and a data repository such as iRODS or Aruna. The goal of an assembly is to streamline the research process, improve data management practices, and facilitate collaboration among researchers.
 
-# Keep it simple
+# Keep it simple {#sec-keep-it-simple}
 
 When working on a Data Management Solution, it is important to think about the actual usage: will the Scientists benefits from it enough that they will use it and justify the cost of building and maintaining it? One benefit might be a requirement of the funding agency, so might be felt by the Scientists as a burden. The role of a Data Management Solution is to reduce the friction as much as possible (together with the training and support from the Data Management Team), so that the benefits, even if not directly felt by the Scientists, will be enough to justify the usage of the Data Management Solution.
 
@@ -32,7 +32,7 @@ Using a version control system, such as Git, to manage the code and track change
 
 We recommend to write this tools following the KISS principle (Keep It Simple, Stupid), so that they are easy to understand and maintain.
 
-# Avoid using the wrong tools
+## Avoid using the wrong tools
 
 An important aspect of data management is to use the right tools for the right tasks. Using a tool that is not designed for a specific task can lead to issues with data integrity, security, and usability.
 
@@ -42,22 +42,54 @@ The opposite, i.e. using a general file storage solution for storing research da
 
 Convoluted ways to connect the data management platforms have the potential to be extremely damaging in the long term. If there is a need for a quick and dirty solution, it is important to ensure that it will be replaced by a proper solution as soon as possible. "Hacks" are generally time bombs and often, if left in place, will be a problem long after anyone properly remember what it does and how it does it. One good way of providing a temporary fix is when it informs by itself of his temporary nature, if possible.
 
-# Concerns with assemblies
+# Concerns with assemblies {#sec-assembly-concerns}
 
 When building an assembly, it is important to consider the following concerns:
+
 * Compatibility: Ensure that the tools and resources being used are compatible with each other and can work together seamlessly.
 * Security: Ensure that the tools and resources being used are secure and protect sensitive data.
 * Scalability: Ensure that the assembly can handle the volume of data and users that will be involved in the research project.
 
-# Connecting using APIs
+## Security and privacy
 
-# Avoid several logins: central identity management
+When building an assembly, it is important to consider the security and privacy of the data being used. This may involve implementing access controls, encryption, and other security measures to protect sensitive data.
+
+If needed, the data can be anonymized or pseudonymized. Anonymization is the process of removing personally identifiable information from data, while pseudonymization is the process of replacing personally identifiable information with a pseudonym. You will find more information on the [Pseudonymization page](Pseudonymization.qmd).
+
+# Connecting using APIs {#sec-assembly-apis}
+
+Data management platforms and other tools often provide APIs (Application Programming Interfaces) that allow for programmatic access to their functionality. Using APIs to connect the different parts of the assembly is generally the preferred approach, as it allows using the platforms together while ensuring the right level of control and security.
+The integration of APIs can be done using small tools, as described above, or using a workflow management system, such as Nextflow or Snakemake, that can orchestrate the different parts of the assembly and ensure that the data flows correctly between them. In some cases, one platform can directly connect to another platform using its API, without the need for an additional tool. This is generally the preferred approach, as it reduces the complexity of the assembly and ensures that the data flows correctly between the platforms.
+
+LLMs can be used to help with the integration of APIs, see [Using a LLM to build an assembly](#sec-online-llm-help) for more information.
+
+When using APIs, it is important to consider the following:
+
+* Authentication: Ensure that the APIs being used require proper authentication and authorization to access the data and functionality.
+* Rate limits: Ensure that the APIs being used have appropriate rate limits to prevent abuse and ensure that the assembly can handle the volume of requests that will be made.
+* Error handling: Ensure that the APIs being used have appropriate error handling to prevent issues with data integrity and usability.
+
+# Avoid several logins: central identity management {#sec-central-identity}
 
 Authentik, Keycloak, or other identity management systems can be used to provide single sign-on (SSO) capabilities for the assembly. This allows users to log in once and access all the tools and resources in the assembly without having to remember multiple usernames and passwords.
 
 Consortium (such as Life Science login) or institutional identity management systems can also be used to provide SSO capabilities for the assembly. This allows users to log in using their institutional credentials and access all the tools and resources in the assembly without having to remember multiple usernames and passwords.
 
-# Assemblies between institutions
+# Assembly and Kubernetes {#sec-assembly-kubernetes}
+
+Kubernetes, presented in more detail in the [introduction to Kubernetes page](pages/Introduction_to_Kubernetes.qmd), is an orchestration system for containerized applications. It is most useful when you need several servers (physical or virtual) and high availability. Instead of deploying applications on each server individually and configuring fail-over and load balancing yourself, you declare the desired state of your applications in Kubernetes manifests and let Kubernetes handle deployment, scaling, and recovery across the servers.
+
+Adopting Kubernetes is always a trade-off between what you gain and the effort of learning and operating it. With a managed Kubernetes service, ideally with IT support, much of the operational burden is carried for you, and it can be a good solution. If you must run the cluster yourself, a simpler tool may fit better, depending on your needs: [Docker Compose](../index.qmd#sec-docker-compose) or [Docker Swarm](../index.qmd#sec-swarm) for running containers on one or a few hosts, [Ansible](../index.qmd#sec-ansible) for automated server configuration, or [Proxmox](../index.qmd#sec-proxmox) for managing virtual machines.
+
+[OpenStack](../index.qmd#sec-openstack) operates at a different level: it provides the underlying infrastructure (virtual machines, networking, storage) on which Kubernetes can run. It can be worthwhile when managed and supported, but it is even more complex than Kubernetes to set up and maintain.
+
+A common benefit of all these solutions (Kubernetes, but also simpler ones such as [Docker Compose](../index.qmd#sec-docker-compose) or [Docker Swarm](../index.qmd#sec-swarm), or virtual machines on [OpenStack](../index.qmd#sec-openstack)) is that the applications run together in a private network managed by the solution. They can communicate with each other in relative security, isolated from the outside. Some access points (e.g. an ingress, a reverse proxy, a load balancer or a floating IP) must of course be defined so that users can reach the applications, and these must be properly secured. With a managed solution, exposing an application is either something you can do yourself, generally following rules and restrictions set by the provider, or something IT does on request. In both cases, this should be discussed with IT before any production setup.
+
+::: {.callout-note}
+Some Kubernetes distributions (e.g. K3s, MicroK8s) are easy to install, but the real cost lies in ongoing maintenance and in the learning curve for users. For a trivial setup (one server), they offer little benefit over a simpler solution, and the complexity grows quickly with larger setups. Consider the long-term maintenance and support of the cluster, and whether staff with the right expertise will be available to run it.
+:::
+
+# Assemblies between institutions {#sec-assemblies-between-institutions}
 
 What is allowed and how to get it allowed?
 
@@ -67,15 +99,19 @@ Security and privacy concerns must be addressed when building assemblies between
 
 Performance and reliability concerns must also be addressed when building assemblies between institutions. This may involve optimizing the assembly for performance, implementing redundancy and failover mechanisms, and monitoring the assembly for issues.
 
-# Using a LLM to build an assembly
+# Using a LLM to build an assembly {#sec-using-llm-in-assembly}
 
-## As a general help with online LLMs
+## As a general help with online LLMs {#sec-online-llm-help}
 
-Help with APIs, integration, and general assembly building. LLMs can provide guidance on best practices, suggest compatible tools, and help troubleshoot issues that arise during the assembly building process.
+If the used data management platforms have APIs and are well known and documented, most online LLMs can write code to use the APIs. It might necessitate some trial and error, and need some manual input (also to provide login credentials, API keys, or other authentication information) but can be a good starting point to build the assembly.
+
+They can also help with the integration of the different parts of the assembly, point to used taxonomies, ontologies and metadata standards, and finding existing tools. For such tasks, it is important to provide the LLM with as much context as possible, and to ask for links to the used online resources, so that the suggestions can be verified.
+
+LLMs can also provide guidance on best practices, suggest compatible tools, and help troubleshoot issues that arise during the assembly building process.
 
 Be careful to understand what is being suggested and to verify the information provided by the LLM. LLMs may not always provide accurate or up-to-date information, so it is important to cross-check their suggestions with reliable sources.
 
-## With a local LLM aside the assembly
+## With a local LLM aside the assembly  {#sec-llm-assembly}
 
 For instance to help with data analysis, data visualization, or other tasks that are part of the assembly. A local LLM can be used to provide additional support and guidance for researchers working on the assembly. It can for instance help with SparQL queries, data cleaning, or other tasks that require specialized knowledge or expertise.
 
@@ -83,43 +119,30 @@ The simple approach would be using exposed APIs and documentation, without acces
 
 The next step would be to provide the LLM with access to the data as read-only (no write operations permitted), allowing it to perform more advanced tasks such as data analysis or visualization. It is still important to ensure that the results of the LLM's analysis are accurate and reliable, and to verify its suggestions with other sources.
 
-The last step is a "full" approach, where the LLM has full access to the data and can perform any operations necessary to support the assembly. This approach should only be used in cases where the LLM is trusted and has been thoroughly vetted for security and privacy concerns. The access should be limited to the specific tasks required for the assembly, and appropriate safeguards should be in place to protect sensitive data. In no case should the LLM be allowed to make changes to the data without human oversight and approval, and all destructive operation should either be disabled, soft deleted (i.e. not actually deleted but marked as deleted) and/or require human approval before being executed.
+::: {.callout-caution}
+## We strongly suggest to avoid giving a LLM write access to the data.
+If it is clear that the benefits outweigh the risks, please proceed with caution.
+:::
+The last step is a "full" approach, where the LLM has full access to the data and can perform any operations necessary to support the assembly. This approach should only be used in cases where the LLM is trusted and has been thoroughly vetted for security and privacy concerns. The access should be limited to the specific tasks required for the assembly, and appropriate safeguards should be in place to protect sensitive data. In no case should the LLM be allowed to make changes to the data without human oversight and approval, and all destructive operation should either be disabled, soft deleted (i.e. not actually deleted but marked as deleted) and/or require human approval before being executed. Logging and monitoring should also be used to track the LLM's actions, and are generally recommended for any usage, also by researchers.
 
-### Semantic graphs, API documentation and LLMs
+### Semantic graphs in an assembly {#sec-assembly-graphs}
 
-[Semantic graphs](pages/SemanticGraphs.qmd) are an useful representation of data, metadata, and their relationships, relying on existing semantic graphs and ontologies to give an unified view. Data represented within a semantic graph that conforms to common semantic graphs and ontologies can be easily integrated with other data sources conforming to the same semantic graphs and ontologies.
+A [semantic graph](SemanticGraphs.qmd) describes data and metadata as shared, machine-readable statements. In an assembly, it can give a **unified view** of what is stored in the different tools, and a **single endpoint** to query it (typically SPARQL), wherever the data actually lives. How a semantic graph works is explained on the [Semantic graphs page](SemanticGraphs.qmd); this section only covers what matters when deciding whether to use one in an assembly.
 
-The main aspect of a semantic graph is a triple:
+**The data does not have to move.** Most Data Management Platforms rely on a relational database, and replacing it is rarely a good idea. The graph can be built *from* the platform and used only for querying, see [From relational database to RDF](SemanticGraphs.qmd#sec-rdb-to-rdf). If the database schema is not accessible, the platform's API documentation can serve as the starting point to describe the data. LLMs are reasonably good at this first draft, see [Using a LLM to query a SPARQL endpoint](SemanticGraphs.qmd#sec-sparql-llm).
 
-`(subject, predicate, object)`
+**Several graphs may be better than one.** The database schema is fixed, whereas the metadata is dynamic. It can therefore be cleaner to keep separate graphs:
 
-For instance `("Sample_1", "has_measurement", "Measurement_1")`
+1. the schema (read-only);
+2. the metadata (dynamic);
+3. the data itself, only if it is also stored as a graph.
 
-Links between triples are simply another triple, for instance `("Measurement_1", "is_part_of", "Experiment_1")`
+**It is the last step, not the first.** Building the graph is expensive. It needs good knowledge of the domain, mapping to existing ontologies that no LLM can fully validate, and it is not something scientists can do by themselves. It is worth considering only if the assembly will be used for a long time and/or by many users. Until then, the simpler options earlier on this page (APIs between tools, single sign-on, small documented tools) deliver most of the benefit.
 
-But it is often an overkill to use a semantic graph within a Data Management Platform, and most Data Management Platforms rely on a relational database to store their data and metadata.
-
-In that case, the semantic graph can still be built from the relational database. Data will be subject and object, with the column name the predicate. For instance a table with columns `sample_id`, `measurement_id`, and `temperature` will have the following triples:
-* `(sample_id, measurement_id, temperature)`
-
-Metadata will be predicate with object (for instance "storage temperature" as predicate and "4°C" as object).
-
-As the schema of the relational database is fixed but not necessarily accessible, the semantic graph can be built from the API documentation, if one is available for the Data Management Platform. The API documentation will describe the endpoints and their parameters, which can be used to construct the triples in the semantic graph.
-
-Most LLMs will know how to build a semantic graph from an API documentation, or if there is another approach better suited. Several tools can also be used to build a semantic graph from an API documentation, or to prepare a semantic graph Query Language endpoint such as SparQL.
-
-One remaining issue is to use existing semantic graphs and ontologies to give an unified view. This is a complex task that requires a deep understanding of the data and its relationships, as well as semantic of existing semantic graphs and ontologies. LLMs can assist in this process by suggesting relevant semantic graphs and ontologies, and helping to map the data to these representations. But there will probably be a need for human expertise to ensure that the mapping is accurate and meaningful.
-
-::: {.callout-note}
-The data do not have to be stored in a semantic graph, and can rely on the built semantic graph only to be queried using a semantic graph Query Language endpoint such as SparQL.
+:::  {.callout-note}
+Ontologies and shared meta-data are an important part of most data management platforms, especially to be FAIR. If not familiar with them, we recommend getting a good overview of the topic, for instance with the [FAIR Data Maturity Model](https://www.go-fair.org/fair-principles/fair-data-maturity-model/) and the [RDMKit](https://rdmkit.elixir-europe.org/).
 :::
 
-::: {.callout-note}
-As the database schema is fixed but the metadata part of the dynamic data, the resulting semantic graph will be a mix of a read-only part (the database schema) and a dynamic part (the metadata). In that case it might be better to create 2 semantic graphs, one for the read-only part and one for the dynamic part. If the data is also stored in a semantic graph, then a 3rd semantic graph can be created to represent the data itself.
-:::
+### Semantic graphs and LLMs together for an assembly {#sec-assembly-graphs-llm}
 
-### Semantic graphs and assemblies
-
-The main benefit of using a semantic graph in an assembly is that it allows for a unified view of the data and metadata across the various tools and resources being used. This also can allow an unique endpoint for querying the data and metadata, regardless of where they are stored or how they are represented.
-
-The building cost will be quite high, and it is not something that can be built by the Scientists themselves, while necessitating a good knowledge of the domain. As such, it can be seen as the last step of building an assembly, and should be considered only if the assembly is expected to be used for a long time and/or by many users.
+The semantic graph can be used to provide a unified view of the data and metadata in the assembly, while the LLM can be used to provide guidance and support for researchers working on the assembly. The LLM can use the semantic graph to understand the relationships between different data and metadata elements, and to provide suggestions for how to best use the tools and resources in the assembly. As explained in [Using a LLM to query a SPARQL endpoint](SemanticGraphs.qmd#sec-sparql-llm), the LLM can be used to generate SPARQL queries based on natural language input, allowing researchers to easily access the data and metadata in the assembly without needing to know the details of the underlying graph structure.

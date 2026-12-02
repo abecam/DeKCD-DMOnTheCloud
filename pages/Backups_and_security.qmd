@@ -7,11 +7,11 @@ While backups and security are a very important aspect of running a Data Managem
 
 So it is important to be realistic and think carefully about what is actually needed and what can realistically achieved. For each section, we provide the importance we estimate in term of security. This has to be considered critically.
 
-# Which data
+# Which data {#sec-which-data}
 
 One generally important aspect of Data Management and data usage is to know which data to store and how to store it. 
 
-## Personal data
+## Personal data {#sec-personal-data}
 
 ::: {.callout-note}
 Importance: *high*. It is a very crucial aspect.
@@ -44,7 +44,7 @@ When research data is linked to a person, it is advised to apply data protection
 - **Pseudonymization**: Replace identifying information (names, IDs) with pseudonyms or anonymized identifiers. This allows research while reducing direct identification. However, pseudonymized data linked to a key remains personal data.
 - **Anonymization**: Irreversibly remove or render impossible the identification of individuals. Truly anonymized data is not subject to personal data regulations, but genuine anonymization is difficult to achieve.
 
-You will find more information about data protection techniques in the [Data Protection and Privacy](Data_Protection_and_Privacy.qmd) page.
+You will find more information about pseudonymization in the [Pseudonymization](Pseudonymization.qmd) page.
 
 ### Storage and Encryption
 
@@ -114,7 +114,7 @@ Long term backups should also be tested, for instance for a random selection of 
 
 Backups cannot fully prevent the loss of data, as all activity since the last backup will be lost. In RDM, the data submitted for a project is generally still available on the submitter's computer, so it can be re-submitted. It is important to inform the users quickly and to explain how to check for data loss on their side, and how to re-submit the data if needed.
 
-# Security
+# Security {#sec-security}
 
 ## Defence need to be always a success, attack need only one
 
@@ -125,10 +125,12 @@ One very important rule of security is that the attacker needs only one success.
 By security in an information system, we consider every aspect allowing the right use of the information system (including, but not only, the protection of data):
 Availability, integrity, confidentiality, trustworthiness, access control.
 It is important to know which of these aspects are needed in the system to build. The possible threats are then coming from:
-- the system users, not willingly doing any damage,
-- malicious persons, who want to access data or program, to damage the infrastructure, to cheat, to annoy,
-- malicious software, a software which will give a nuisance to other or abuse the resources (that can be unintentional), open the system to intrusions,
-- one disaster, a simple electric break, one bad manipulation, a fire, ...
+
+* the system users, not willingly doing any damage,
+* malicious persons, who want to access data or program, to damage the infrastructure, to cheat, to annoy,
+* malicious software, a software which will give a nuisance to other or abuse the resources (that can be unintentional), open the system to intrusions,
+* one disaster, a simple electric break, one bad manipulation, a fire, ...
+
 It is very common that the regular users are gates for malicious persons. We speak here about social engineering: the weak point is the human-human relation. The famous Kevin Mitnick mostly used this system to intrude systems. A right information of the user is one
 way to fight against this kind of problem.
 
