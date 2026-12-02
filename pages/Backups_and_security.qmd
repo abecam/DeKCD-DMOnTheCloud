@@ -70,6 +70,10 @@ Limitation of use for public data is generally only ensured by a license, but it
 
 ## Passwords & keys
 
+Anything that can be used to login or to access the system should be stored in a secure way, such as in an environment variable, in a configuration file with restricted access, or in a secret manager. They should never be stored in plain text in the code or in the configuration file.
+
+They should generally not be stored in a reversible format, i.e. it should not be possible to retrieve the original password or key from the stored value. See more information in the [What to never store](#what-to-never-store) section.
+
 # Backups
 
 ::: {.callout-note}
